@@ -1,3 +1,9 @@
+const MS_PER_DAY = 1000 * 60 * 60 * 24;
+
+function toUtcMs(d: Date): number {
+  return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+}
+
 // ── Age Calculator ──
 
 export interface AgeResult {
@@ -11,6 +17,18 @@ export interface AgeResult {
 }
 
 export function calculateAge(birthDate: Date, today: Date = new Date()): AgeResult {
+  if (isNaN(birthDate.getTime()) || isNaN(today.getTime()) || birthDate > today) {
+    return {
+      years: 0,
+      months: 0,
+      days: 0,
+      totalDays: 0,
+      totalWeeks: 0,
+      totalMonths: 0,
+      nextBirthdayDays: 0,
+    };
+  }
+
   let years = today.getFullYear() - birthDate.getFullYear();
   let months = today.getMonth() - birthDate.getMonth();
   let days = today.getDate() - birthDate.getDate();
@@ -25,27 +43,25 @@ export function calculateAge(birthDate: Date, today: Date = new Date()): AgeResu
     months += 12;
   }
 
-  const totalDays = Math.floor(
-    (today.getTime() - birthDate.getTime()) / (1000 * 60 * 60 * 24)
-  );
+  const totalDays = Math.round((toUtcMs(today) - toUtcMs(birthDate)) / MS_PER_DAY);
   const totalWeeks = Math.floor(totalDays / 7);
   const totalMonths = years * 12 + months;
 
-  // Next birthday
+  // Next birthday (handles Feb 29 on non-leap years by using Mar 1 in Date constructor naturally)
   let nextBirthday = new Date(
     today.getFullYear(),
     birthDate.getMonth(),
     birthDate.getDate()
   );
-  if (nextBirthday <= today) {
+  if (toUtcMs(nextBirthday) <= toUtcMs(today)) {
     nextBirthday = new Date(
       today.getFullYear() + 1,
       birthDate.getMonth(),
       birthDate.getDate()
     );
   }
-  const nextBirthdayDays = Math.ceil(
-    (nextBirthday.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)
+  const nextBirthdayDays = Math.round(
+    (toUtcMs(nextBirthday) - toUtcMs(today)) / MS_PER_DAY
   );
 
   return { years, months, days, totalDays, totalWeeks, totalMonths, nextBirthdayDays };
@@ -63,9 +79,13 @@ export interface DateDiffResult {
 }
 
 export function calculateDateDifference(start: Date, end: Date): DateDiffResult {
+  if (isNaN(start.getTime()) || isNaN(end.getTime())) {
+    return { years: 0, months: 0, days: 0, totalDays: 0, totalWeeks: 0, totalMonths: 0 };
+  }
+
   let startD = start;
   let endD = end;
-  if (start > end) {
+  if (toUtcMs(start) > toUtcMs(end)) {
     startD = end;
     endD = start;
   }
@@ -84,9 +104,7 @@ export function calculateDateDifference(start: Date, end: Date): DateDiffResult 
     months += 12;
   }
 
-  const totalDays = Math.floor(
-    (endD.getTime() - startD.getTime()) / (1000 * 60 * 60 * 24)
-  );
+  const totalDays = Math.round((toUtcMs(endD) - toUtcMs(startD)) / MS_PER_DAY);
   const totalWeeks = Math.floor(totalDays / 7);
   const totalMonths = years * 12 + months;
 
@@ -99,6 +117,9 @@ export function calculatePercentageChange(
   oldValue: number,
   newValue: number
 ): { change: number; type: 'increase' | 'decrease' | 'no change'; difference: number } {
+  if (!Number.isFinite(oldValue) || !Number.isFinite(newValue)) {
+    return { change: 0, type: 'no change', difference: 0 };
+  }
   const difference = newValue - oldValue;
   const change = oldValue !== 0 ? (difference / Math.abs(oldValue)) * 100 : 0;
   const type = difference > 0 ? 'increase' : difference < 0 ? 'decrease' : 'no change';
@@ -117,9 +138,13 @@ export function calculateDiscount(
   originalPrice: number,
   discountPercent: number
 ): DiscountResult {
-  const discountAmount = (discountPercent / 100) * originalPrice;
-  const finalPrice = originalPrice - discountAmount;
-  return { discountAmount, finalPrice, savedPercentage: discountPercent };
+  if (!Number.isFinite(originalPrice) || !Number.isFinite(discountPercent) || originalPrice < 0) {
+    return { discountAmount: 0, finalPrice: 0, savedPercentage: 0 };
+  }
+  const clampedPct = Math.max(0, Math.min(100, discountPercent));
+  const discountAmount = (clampedPct / 100) * originalPrice;
+  const finalPrice = Math.max(0, originalPrice - discountAmount);
+  return { discountAmount, finalPrice, savedPercentage: clampedPct };
 }
 
 // ── Tip Calculator ──
@@ -136,9 +161,12 @@ export function calculateTip(
   tipPercent: number,
   splitBetween = 1
 ): TipResult {
+  if (!Number.isFinite(billAmount) || !Number.isFinite(tipPercent) || billAmount < 0 || tipPercent < 0) {
+    return { tipAmount: 0, totalBill: 0, perPersonTip: 0, perPersonTotal: 0 };
+  }
   const tipAmount = (tipPercent / 100) * billAmount;
   const totalBill = billAmount + tipAmount;
-  const people = Math.max(1, splitBetween);
+  const people = Number.isFinite(splitBetween) ? Math.max(1, Math.floor(splitBetween)) : 1;
   return {
     tipAmount,
     totalBill,
@@ -156,35 +184,26 @@ export interface TimeValue {
 }
 
 export function addTime(a: TimeValue, b: TimeValue): TimeValue {
-  let totalSeconds =
-    a.hours * 3600 + a.minutes * 60 + a.seconds +
-    b.hours * 3600 + b.minutes * 60 + b.seconds;
-  const hours = Math.floor(totalSeconds / 3600);
-  totalSeconds %= 3600;
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
-  return { hours, minutes, seconds };
+  const totalSeconds = Math.max(0, timeToSeconds(a) + timeToSeconds(b));
+  return secondsToTime(totalSeconds);
 }
 
 export function subtractTime(a: TimeValue, b: TimeValue): TimeValue {
-  let totalSeconds =
-    a.hours * 3600 + a.minutes * 60 + a.seconds -
-    (b.hours * 3600 + b.minutes * 60 + b.seconds);
-  if (totalSeconds < 0) totalSeconds = 0;
-  const hours = Math.floor(totalSeconds / 3600);
-  totalSeconds %= 3600;
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
-  return { hours, minutes, seconds };
+  const totalSeconds = Math.max(0, timeToSeconds(a) - timeToSeconds(b));
+  return secondsToTime(totalSeconds);
 }
 
 export function timeToSeconds(t: TimeValue): number {
-  return t.hours * 3600 + t.minutes * 60 + t.seconds;
+  const h = Number.isFinite(t.hours) ? Math.max(0, t.hours) : 0;
+  const m = Number.isFinite(t.minutes) ? Math.max(0, t.minutes) : 0;
+  const s = Number.isFinite(t.seconds) ? Math.max(0, t.seconds) : 0;
+  return Math.round(h * 3600 + m * 60 + s);
 }
 
 export function secondsToTime(s: number): TimeValue {
-  const hours = Math.floor(s / 3600);
-  const minutes = Math.floor((s % 3600) / 60);
-  const seconds = s % 60;
+  const safe = Number.isFinite(s) ? Math.max(0, Math.round(s)) : 0;
+  const hours = Math.floor(safe / 3600);
+  const minutes = Math.floor((safe % 3600) / 60);
+  const seconds = safe % 60;
   return { hours, minutes, seconds };
 }

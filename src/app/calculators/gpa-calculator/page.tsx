@@ -1,17 +1,15 @@
 import type { Metadata } from 'next';
+import { buildCalculatorMetadata } from '@/lib/seo';
 import { getCalculatorBySlug, getRelatedCalculators } from '@/data/calculators';
 import Breadcrumb from '@/components/Breadcrumb';
 import RelatedCalculators from '@/components/RelatedCalculators';
 import AdPlaceholder from '@/components/AdPlaceholder';
+import CalculatorInfo from '@/components/CalculatorInfo';
 import GPACalculator from '@/components/calculators/GPACalculator';
 
 const calc = getCalculatorBySlug('gpa-calculator')!;
 
-export const metadata: Metadata = {
-  title: calc.metaTitle,
-  description: calc.metaDescription,
-  openGraph: { title: calc.metaTitle, description: calc.metaDescription },
-};
+export const metadata: Metadata = buildCalculatorMetadata('gpa-calculator');
 
 export default function GPACalculatorPage() {
   const related = getRelatedCalculators('gpa-calculator');
@@ -28,6 +26,7 @@ export default function GPACalculatorPage() {
       <p className="text-[#455363] mb-8">{calc.description}</p>
       <AdPlaceholder className="mb-6" />
       <GPACalculator />
+      <CalculatorInfo slug="gpa-calculator" />
       <AdPlaceholder className="my-8" />
       <RelatedCalculators calculators={related} />
     </div>

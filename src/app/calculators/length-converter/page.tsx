@@ -1,17 +1,15 @@
 import type { Metadata } from 'next';
+import { buildCalculatorMetadata } from '@/lib/seo';
 import { getCalculatorBySlug, getRelatedCalculators } from '@/data/calculators';
 import Breadcrumb from '@/components/Breadcrumb';
 import RelatedCalculators from '@/components/RelatedCalculators';
 import AdPlaceholder from '@/components/AdPlaceholder';
+import CalculatorInfo from '@/components/CalculatorInfo';
 import LengthConverterCalculator from '@/components/calculators/LengthConverterCalculator';
 
 const calc = getCalculatorBySlug('length-converter')!;
 
-export const metadata: Metadata = {
-  title: calc.metaTitle,
-  description: calc.metaDescription,
-  openGraph: { title: calc.metaTitle, description: calc.metaDescription },
-};
+export const metadata: Metadata = buildCalculatorMetadata('length-converter');
 
 export default function LengthConverterPage() {
   const related = getRelatedCalculators('length-converter');
@@ -28,6 +26,7 @@ export default function LengthConverterPage() {
       <p className="text-[#455363] mb-8">{calc.description}</p>
       <AdPlaceholder className="mb-6" />
       <LengthConverterCalculator />
+      <CalculatorInfo slug="length-converter" />
       <AdPlaceholder className="my-8" />
       <RelatedCalculators calculators={related} />
     </div>

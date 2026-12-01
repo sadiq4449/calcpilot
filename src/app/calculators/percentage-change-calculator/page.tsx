@@ -1,17 +1,15 @@
 import type { Metadata } from 'next';
+import { buildCalculatorMetadata } from '@/lib/seo';
 import { getCalculatorBySlug, getRelatedCalculators } from '@/data/calculators';
 import Breadcrumb from '@/components/Breadcrumb';
 import RelatedCalculators from '@/components/RelatedCalculators';
 import AdPlaceholder from '@/components/AdPlaceholder';
+import CalculatorInfo from '@/components/CalculatorInfo';
 import PercentageChangeCalculator from '@/components/calculators/PercentageChangeCalculator';
 
 const calc = getCalculatorBySlug('percentage-change-calculator')!;
 
-export const metadata: Metadata = {
-  title: calc.metaTitle,
-  description: calc.metaDescription,
-  openGraph: { title: calc.metaTitle, description: calc.metaDescription },
-};
+export const metadata: Metadata = buildCalculatorMetadata('percentage-change-calculator');
 
 export default function PercentageChangeCalculatorPage() {
   const related = getRelatedCalculators('percentage-change-calculator');
@@ -28,6 +26,7 @@ export default function PercentageChangeCalculatorPage() {
       <p className="text-[#455363] mb-8">{calc.description}</p>
       <AdPlaceholder className="mb-6" />
       <PercentageChangeCalculator />
+      <CalculatorInfo slug="percentage-change-calculator" />
       <AdPlaceholder className="my-8" />
       <RelatedCalculators calculators={related} />
     </div>

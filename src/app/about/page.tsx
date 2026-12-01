@@ -1,51 +1,86 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
+import { buildPageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'About Us',
-  description: 'Learn about CalcPilot — a free online calculator platform providing smart, accurate calculators for education, finance, everyday math and unit conversions.',
-};
+  description:
+    'Learn about CalcPilot — a free online calculator platform providing accurate calculators for education, finance, everyday math, and unit conversions.',
+  path: '/about',
+});
 
 export default function AboutPage() {
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <h1 className="text-3xl font-bold text-[#232a34] mb-6">About CalcPilot</h1>
 
-      <div className="prose prose-gray max-w-none">
-        <p className="text-lg text-[#455363] leading-relaxed mb-6">
+      <div className="space-y-6 text-[#455363] leading-relaxed">
+        <p className="text-[16px]">
           CalcPilot is a free online calculator platform built to provide fast,
-          accurate and easy-to-use calculators for students, professionals and
-          anyone who needs quick math answers.
+          accurate, and easy-to-use calculators for students, professionals, and
+          anyone who needs reliable everyday math answers.
         </p>
 
-        <h2 className="text-xl font-semibold text-[#232a34] mt-8 mb-3">Our Mission</h2>
-        <p className="text-[#455363] leading-relaxed mb-6">
-          We believe that everyone deserves access to reliable calculation tools
-          without paywalls, sign-ups or confusing interfaces. Our mission is to
-          make math simple and accessible for people worldwide.
-        </p>
+        <section>
+          <h2 className="text-xl font-semibold text-[#232a34] mb-2">Our Mission</h2>
+          <p>
+            Everyone deserves access to clear, dependable calculation tools without
+            paywalls, account sign-ups, or cluttered interfaces. Each tool includes
+            plain-English formula explanations, worked examples, and documented
+            assumptions so you can understand the math behind every result.
+          </p>
+        </section>
 
-        <h2 className="text-xl font-semibold text-[#232a34] mt-8 mb-3">What We Offer</h2>
-        <ul className="list-disc pl-6 space-y-2 text-[#455363] mb-6">
-          <li><strong>Education Calculators</strong> — GPA calculators, grade calculators and percentage tools for students.</li>
-          <li><strong>Finance Calculators</strong> — Mortgage, loan, compound interest and savings calculators for financial planning.</li>
-          <li><strong>Everyday Calculators</strong> — Age calculators, tip calculators, discount tools and date calculators for daily use.</li>
-          <li><strong>Unit Converters</strong> — Length, weight, temperature and speed converters for quick conversions.</li>
-        </ul>
+        <section>
+          <h2 className="text-xl font-semibold text-[#232a34] mb-2">What We Offer</h2>
+          <ul className="list-disc pl-6 space-y-2">
+            <li>
+              <strong>Education Calculators</strong> — Unweighted GPA, weighted GPA,
+              college cumulative GPA, final grade, exam score, and percentage tools.
+            </li>
+            <li>
+              <strong>Finance Calculators</strong> — Mortgage, loan payment, compound
+              interest, and savings calculators.
+            </li>
+            <li>
+              <strong>Everyday Calculators</strong> — Age, date difference, percentage
+              change, discount, tip, and time calculators.
+            </li>
+            <li>
+              <strong>Unit Converters</strong> — Length, weight, temperature, and speed
+              converters using standard international conversion factors.
+            </li>
+          </ul>
+        </section>
 
-        <h2 className="text-xl font-semibold text-[#232a34] mt-8 mb-3">Our Principles</h2>
-        <ul className="list-disc pl-6 space-y-2 text-[#455363] mb-6">
-          <li><strong>Accuracy</strong> — Every calculator uses verified mathematical formulas and shows step-by-step explanations.</li>
-          <li><strong>Privacy</strong> — All calculations happen in your browser. We do not store or transmit your data.</li>
-          <li><strong>Speed</strong> — Our calculators deliver instant results with no server round-trips.</li>
-          <li><strong>Accessibility</strong> — Designed to work on any device with keyboard navigation support.</li>
-        </ul>
+        <section>
+          <h2 className="text-xl font-semibold text-[#232a34] mb-2">Our Principles</h2>
+          <ul className="list-disc pl-6 space-y-2">
+            <li>
+              <strong>Accuracy</strong> — Formulas are verified with automated unit
+              tests and paired with clear limitations.
+            </li>
+            <li>
+              <strong>Privacy</strong> — Calculations run locally in your browser. We
+              do not store or transmit your calculator inputs.
+            </li>
+            <li>
+              <strong>Accessibility</strong> — Built with semantic HTML, keyboard
+              navigation, and clear contrast.
+            </li>
+          </ul>
+        </section>
 
-        <h2 className="text-xl font-semibold text-[#232a34] mt-8 mb-3">Contact</h2>
-        <p className="text-[#455363] leading-relaxed">
-          Have feedback, suggestions or found a bug? We would love to hear from
-          you. Visit our <a href="/contact" className="text-[#076a50] hover:underline">Contact page</a> to
-          get in touch.
-        </p>
+        <section>
+          <h2 className="text-xl font-semibold text-[#232a34] mb-2">Contact</h2>
+          <p>
+            Have feedback, suggestions, or found a bug? Visit our{' '}
+            <Link href="/contact" className="text-[#076a50] hover:underline">
+              Contact page
+            </Link>{' '}
+            to get in touch.
+          </p>
+        </section>
       </div>
     </div>
   );

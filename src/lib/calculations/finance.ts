@@ -17,12 +17,33 @@ export function calculateMortgage(
   annualTax = 0,
   annualInsurance = 0
 ): MortgageResult {
-  const principal = homePrice - downPayment;
+  if (
+    !Number.isFinite(homePrice) ||
+    !Number.isFinite(downPayment) ||
+    !Number.isFinite(annualRate) ||
+    !Number.isFinite(loanTermYears) ||
+    homePrice <= 0 ||
+    loanTermYears <= 0 ||
+    annualRate < 0
+  ) {
+    return {
+      monthlyPayment: 0,
+      totalPayment: 0,
+      totalInterest: 0,
+      monthlyPrincipalAndInterest: 0,
+      monthlyTax: 0,
+      monthlyInsurance: 0,
+    };
+  }
+
+  const principal = Math.max(0, homePrice - Math.max(0, downPayment));
   const monthlyRate = annualRate / 100 / 12;
   const n = loanTermYears * 12;
 
   let monthlyPrincipalAndInterest: number;
-  if (monthlyRate === 0) {
+  if (principal === 0) {
+    monthlyPrincipalAndInterest = 0;
+  } else if (monthlyRate === 0) {
     monthlyPrincipalAndInterest = principal / n;
   } else {
     monthlyPrincipalAndInterest =
@@ -30,11 +51,11 @@ export function calculateMortgage(
       (Math.pow(1 + monthlyRate, n) - 1);
   }
 
-  const monthlyTax = annualTax / 12;
-  const monthlyInsurance = annualInsurance / 12;
+  const monthlyTax = Number.isFinite(annualTax) ? Math.max(0, annualTax) / 12 : 0;
+  const monthlyInsurance = Number.isFinite(annualInsurance) ? Math.max(0, annualInsurance) / 12 : 0;
   const monthlyPayment = monthlyPrincipalAndInterest + monthlyTax + monthlyInsurance;
   const totalPayment = monthlyPayment * n;
-  const totalInterest = monthlyPrincipalAndInterest * n - principal;
+  const totalInterest = Math.max(0, monthlyPrincipalAndInterest * n - principal);
 
   return {
     monthlyPayment,
@@ -59,6 +80,17 @@ export function calculateLoanPayment(
   annualRate: number,
   loanTermYears: number
 ): LoanResult {
+  if (
+    !Number.isFinite(loanAmount) ||
+    !Number.isFinite(annualRate) ||
+    !Number.isFinite(loanTermYears) ||
+    loanAmount <= 0 ||
+    loanTermYears <= 0 ||
+    annualRate < 0
+  ) {
+    return { monthlyPayment: 0, totalPayment: 0, totalInterest: 0 };
+  }
+
   const monthlyRate = annualRate / 100 / 12;
   const n = loanTermYears * 12;
 
@@ -72,7 +104,7 @@ export function calculateLoanPayment(
   }
 
   const totalPayment = monthlyPayment * n;
-  const totalInterest = totalPayment - loanAmount;
+  const totalInterest = Math.max(0, totalPayment - loanAmount);
 
   return { monthlyPayment, totalPayment, totalInterest };
 }
@@ -95,18 +127,33 @@ export function calculateCompoundInterest(
   compoundingFrequency: CompoundingFrequency,
   monthlyContribution = 0
 ): CompoundInterestResult {
+  if (
+    !Number.isFinite(principal) ||
+    !Number.isFinite(annualRate) ||
+    !Number.isFinite(years) ||
+    !Number.isFinite(monthlyContribution) ||
+    principal < 0 ||
+    annualRate < 0 ||
+    years <= 0 ||
+    monthlyContribution < 0
+  ) {
+    return {
+      futureValue: 0,
+      totalContributions: 0,
+      totalInterestEarned: 0,
+      initialInvestment: 0,
+    };
+  }
+
   const r = annualRate / 100;
   const n = compoundingFrequency;
 
-  // FV of principal
   const fvPrincipal = principal * Math.pow(1 + r / n, n * years);
 
-  // FV of annuity (monthly contributions)
   let fvContributions = 0;
   if (monthlyContribution > 0) {
     const periodicRate = r / n;
     const totalPeriods = n * years;
-    // Convert monthly contribution to per-period contribution
     const contributionPerPeriod = monthlyContribution * (12 / n);
     if (periodicRate > 0) {
       fvContributions =
@@ -119,7 +166,7 @@ export function calculateCompoundInterest(
 
   const futureValue = fvPrincipal + fvContributions;
   const totalContributions = principal + monthlyContribution * 12 * years;
-  const totalInterestEarned = futureValue - totalContributions;
+  const totalInterestEarned = Math.max(0, futureValue - totalContributions);
 
   return {
     futureValue,
@@ -143,6 +190,19 @@ export function calculateSavings(
   annualRate: number,
   years: number
 ): SavingsResult {
+  if (
+    !Number.isFinite(initialDeposit) ||
+    !Number.isFinite(monthlyDeposit) ||
+    !Number.isFinite(annualRate) ||
+    !Number.isFinite(years) ||
+    initialDeposit < 0 ||
+    monthlyDeposit < 0 ||
+    annualRate < 0 ||
+    years <= 0
+  ) {
+    return { futureValue: 0, totalDeposited: 0, interestEarned: 0 };
+  }
+
   const monthlyRate = annualRate / 100 / 12;
   const months = years * 12;
 
@@ -158,7 +218,7 @@ export function calculateSavings(
   }
 
   const totalDeposited = initialDeposit + monthlyDeposit * months;
-  const interestEarned = futureValue - totalDeposited;
+  const interestEarned = Math.max(0, futureValue - totalDeposited);
 
   return { futureValue, totalDeposited, interestEarned };
 }

@@ -1,17 +1,15 @@
 import type { Metadata } from 'next';
+import { buildCalculatorMetadata } from '@/lib/seo';
 import { getCalculatorBySlug, getRelatedCalculators } from '@/data/calculators';
 import Breadcrumb from '@/components/Breadcrumb';
 import RelatedCalculators from '@/components/RelatedCalculators';
 import AdPlaceholder from '@/components/AdPlaceholder';
+import CalculatorInfo from '@/components/CalculatorInfo';
 import SpeedConverterCalculator from '@/components/calculators/SpeedConverterCalculator';
 
 const calc = getCalculatorBySlug('speed-converter')!;
 
-export const metadata: Metadata = {
-  title: calc.metaTitle,
-  description: calc.metaDescription,
-  openGraph: { title: calc.metaTitle, description: calc.metaDescription },
-};
+export const metadata: Metadata = buildCalculatorMetadata('speed-converter');
 
 export default function SpeedConverterPage() {
   const related = getRelatedCalculators('speed-converter');
@@ -28,6 +26,7 @@ export default function SpeedConverterPage() {
       <p className="text-[#455363] mb-8">{calc.description}</p>
       <AdPlaceholder className="mb-6" />
       <SpeedConverterCalculator />
+      <CalculatorInfo slug="speed-converter" />
       <AdPlaceholder className="my-8" />
       <RelatedCalculators calculators={related} />
     </div>

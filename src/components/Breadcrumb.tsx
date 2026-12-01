@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ChevronRight, Home } from 'lucide-react';
+import { siteConfig } from '@/lib/utils';
 
 interface BreadcrumbItem {
   label: string;
@@ -18,7 +19,13 @@ export default function Breadcrumb({ items }: BreadcrumbProps) {
       '@type': 'ListItem',
       position: index + 1,
       name: item.label,
-      ...(item.href ? { item: item.href } : {}),
+      ...(item.href
+        ? {
+            item: item.href.startsWith('http')
+              ? item.href
+              : `${siteConfig.url}${item.href === '/' ? '/' : item.href}`,
+          }
+        : {}),
     })),
   };
 

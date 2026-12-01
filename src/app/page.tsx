@@ -1,9 +1,20 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, Zap, Shield, Globe, Calculator } from 'lucide-react';
 import SearchBar from '@/components/SearchBar';
 import CalculatorCard from '@/components/CalculatorCard';
 import AdPlaceholder from '@/components/AdPlaceholder';
 import { calculators, categories, getFeaturedCalculators, getCalculatorsByCategory } from '@/data/calculators';
+import { siteConfig } from '@/lib/utils';
+
+export const metadata: Metadata = {
+  title: 'CalcPilot — Smart Calculators. Simple Answers.',
+  description:
+    'Free online calculators for GPA, final grades, mortgages, loans, compound interest, dates, percentages, tips, and unit conversions.',
+  alternates: {
+    canonical: `${siteConfig.url}/`,
+  },
+};
 
 export default function HomePage() {
   const featured = getFeaturedCalculators();

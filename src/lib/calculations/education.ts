@@ -109,9 +109,16 @@ export function calculateFinalGradeNeeded(
   desiredGrade: number,
   finalWeight: number
 ): number {
+  if (
+    !Number.isFinite(currentGrade) ||
+    !Number.isFinite(desiredGrade) ||
+    !Number.isFinite(finalWeight) ||
+    finalWeight <= 0
+  ) {
+    return 0;
+  }
   // desiredGrade = currentGrade * (1 - finalWeight/100) + finalGrade * (finalWeight/100)
-  const needed = (desiredGrade - currentGrade * (1 - finalWeight / 100)) / (finalWeight / 100);
-  return needed;
+  return (desiredGrade - currentGrade * (1 - finalWeight / 100)) / (finalWeight / 100);
 }
 
 // ── Exam Score Calculator ──

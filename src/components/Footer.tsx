@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Calculator } from 'lucide-react';
+import Image from 'next/image';
 import { categories, calculators } from '@/data/calculators';
 
 export default function Footer() {
@@ -9,13 +9,14 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8">
           {/* Brand */}
           <div className="lg:col-span-1">
-            <Link href="/" className="flex items-center gap-2 mb-3">
-              <div className="w-7 h-7 bg-[#076a50] rounded-[8px] flex items-center justify-center">
-                <Calculator className="w-4 h-4 text-white" />
-              </div>
-              <span className="text-[16px] font-semibold text-[#232a34]">
-                Calc<span className="text-[#076a50]">Pilot</span>
-              </span>
+            <Link href="/" className="inline-block mb-3" aria-label="CalcPilot Home">
+              <Image
+                src="/images/calcpilot-logo.png"
+                alt="CalcPilot — Smart Calculators. Simple Answers."
+                width={170}
+                height={46}
+                className="h-10 w-auto object-contain"
+              />
             </Link>
             <p className="text-[13px] text-[#64707e] leading-[20px]">
               Smart Calculators. Simple Answers. Free online calculators for
@@ -51,9 +52,12 @@ export default function Footer() {
           <p className="text-[12px] text-[#64707e]">
             © 2026 CalcPilot. All rights reserved.
           </p>
-          <div className="flex gap-6 text-[12px]">
+          <div className="flex flex-wrap gap-6 text-[12px]">
+            <Link href="/about" className="text-[#64707e] hover:text-[#076a50] transition-colors duration-150">
+              About
+            </Link>
             <Link href="/privacy" className="text-[#64707e] hover:text-[#076a50] transition-colors duration-150">
-              Privacy Policy
+              Privacy &amp; Cookies
             </Link>
             <Link href="/terms" className="text-[#64707e] hover:text-[#076a50] transition-colors duration-150">
               Terms

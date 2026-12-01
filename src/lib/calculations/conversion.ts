@@ -27,6 +27,7 @@ export const lengthUnitLabels: Record<string, string> = {
 };
 
 export function convertLength(value: number, from: string, to: string): number {
+  if (!Number.isFinite(value)) return 0;
   const meters = value * (lengthToMeters[from] ?? 1);
   return meters / (lengthToMeters[to] ?? 1);
 }
@@ -56,6 +57,7 @@ export const weightUnitLabels: Record<string, string> = {
 };
 
 export function convertWeight(value: number, from: string, to: string): number {
+  if (!Number.isFinite(value)) return 0;
   const kg = value * (weightToKg[from] ?? 1);
   return kg / (weightToKg[to] ?? 1);
 }
@@ -73,6 +75,7 @@ export const tempUnitLabels: Record<TempUnit, string> = {
 };
 
 export function convertTemperature(value: number, from: TempUnit, to: TempUnit): number {
+  if (!Number.isFinite(value)) return 0;
   // Convert to Celsius first
   let celsius: number;
   switch (from) {
@@ -118,6 +121,7 @@ export const speedUnitLabels: Record<string, string> = {
 };
 
 export function convertSpeed(value: number, from: string, to: string): number {
+  if (!Number.isFinite(value)) return 0;
   const ms = value * (speedToMs[from] ?? 1);
   return ms / (speedToMs[to] ?? 1);
 }
